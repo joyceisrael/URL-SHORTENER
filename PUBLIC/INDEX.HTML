@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>URL Shortener - Premium</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+</head>
+<body>
+  <div class="container">
+    <header class="premium-header">
+      <h1>URL Shortener</h1>
+      <div class="premium-badge">
+        <i class="fas fa-crown"></i>
+        <span>Premium</span>
+      </div>
+    </header>
+
+    <main class="shortener-content">
+      <div class="premium-features">
+        <div class="feature-card">
+          <i class="fas fa-link"></i>
+          <h3>Liens illimités</h3>
+          <p>Créez autant de liens que vous le souhaitez</p>
+        </div>
+        <div class="feature-card">
+          <i class="fas fa-chart-line"></i>
+          <h3>Statistiques détaillées</h3>
+          <p>Suivez les performances de vos liens</p>
+        </div>
+        <div class="feature-card">
+          <i class="fas fa-shield-alt"></i>
+          <h3>Sécurité renforcée</h3>
+          <p>Protection contre les liens malveillants</p>
+        </div>
+      </div>
+
+      <div class="shortener-form">
+        <form id="shortenForm">
+          <div class="form-group">
+            <input
+              type="url"
+              id="urlInput"
+              placeholder="https://votre-url-longue.com"
+              required
+            />
+            <button type="submit" id="shortenBtn" class="btn-primary">
+              <i class="fas fa-arrow-right"></i> Raccourcir
+            </button>
+          </div>
+        </form>
+
+        <div class="result-container" id="resultContainer">
+          <div class="short-url-result" id="shortUrlResult">
+            <input type="text" id="shortUrlInput" readonly />
+            <button id="copyBtn" class="btn-secondary">
+              <i class="fas fa-copy"></i> Copier
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="premium-footer">
+      <div class="footer-content">
+        <div class="footer-section">
+          <h4>Support 24/7</h4>
+          <p>Assistance premium disponible à tout moment</p>
+        </div>
+        <div class="footer-section">
+          <h4>Garantie</h4>
+          <p>Satisfaction garantie ou remboursement</p>
+        </div>
+        <div class="footer-section">
+          <h4>API</h4>
+          <p>Accès à notre API premium</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const form = document.getElementById('shortenForm');
+      const urlInput = document.getElementById('urlInput');
+      const shortUrlInput = document.getElementById('shortUrlInput');
+      const resultContainer = document.getElementById('resultContainer');
+      const copyBtn = document.getElementById('copyBtn');
+
+      // Cacher la zone résultat au départ
+      resultContainer.style.display = 'none';
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        
+        const url = urlInput.value.trim();
+        if (!url) {
+          alert('Veuillez entrer une URL valide.');
+          return;
+        }
+
+        try {
+          // Afficher un indicateur de chargement
+          const button = event.submitter;
+          const originalText = button.textContent;
+          button.disabled = true;
+          button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> En cours...';
+
+          // Envoyer la requête
+          const response = await fetch('/shorten', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            },
+            body: JSON.stringify({ url })
+          });
+
+          const data = await response.json();
+
+          if (data.shortUrl) {
+            shortUrlInput.value = data.shortUrl;
+            resultContainer.style.display = 'block';
+          } else if (data.error) {
+            throw new Error(data.error);
+          } else {
+            throw new Error('Réponse invalide du serveur');
+          }
+        } catch (error) {
+          alert(`Erreur: ${error.message}`);
+        } finally {
+          // Réinitialiser le bouton
+          const button = event.submitter;
+          button.disabled = false;
+          button.innerHTML = '<i class="fas fa-arrow-right"></i> Raccourcir';
+        }
+      });
+
+      copyBtn.addEventListener('click', () => {
+        shortUrlInput.select();
+        document.execCommand('copy');
+        
+        // Afficher une notification de succès
+        const originalText = copyBtn.innerHTML;
+        copyBtn.innerHTML = '<i class="fas fa-check"></i> Copié !';
+        setTimeout(() => {
+          copyBtn.innerHTML = originalText;
+        }, 2000);
+      });
+    });
+  </script>
+</body>
+</html>
